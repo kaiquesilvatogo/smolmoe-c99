@@ -17,8 +17,10 @@ pesos (`model.smoe`), o tokenizer, a `config.ini` e a `provenance.json`. Os dois
 
 ## Qwen experimentais para uma CPU
 
-Os três checkpoints abaixo podem ser convertidos para Q8, com configuração e tokenizer dentro de cada `.smoe`.
-Os pesos de origem são distribuídos sob Apache-2.0.
+Os três checkpoints abaixo estão disponíveis em Q8 no
+[pré-release do fork](https://github.com/kaiquesilvatogo/smolmoe-c99/releases/tag/models-experimental-v1).
+Cada `.smoe` inclui configuração e tokenizer. O 0,5B vem em um único arquivo e os dois 1,5B vêm em três partes,
+com instruções para juntá-las nas notas do pré-release. Os pesos são distribuídos sob Apache-2.0.
 
 | Arquivo | Uso | Pico de RAM |
 |---|---|---:|
