@@ -15,6 +15,81 @@ pesos (`model.smoe`), o tokenizer, a `config.ini` e a `provenance.json`. Os dois
 | `models/deepseek-r1-distill-qwen-1.5b` | DeepSeek-R1-Distill-Qwen-1.5B (DeepSeek sobre Qwen2.5-Math-1.5B), Q8 | Raciocina antes de responder; bom em contas, fraco em fatos em português; sem ferramentas; por conversão (`make deepseek-weights`) e na página web | 1,9 GiB |
 | `models/granite-3.1-1b-a400m-instruct` | Granite 3.1 1B A400M Instruct (IBM), Q8 | Mistura de 32 experts, 8 por token: rápido, mas erra mais que o Qwen 1,5B e não deve orientar manutenção; sem ferramentas; por conversão (`make granite-weights`) | 1,4 GiB |
 
+## Qwen experimentais para uma CPU
+
+Os três checkpoints abaixo estão disponíveis em Q8 no
+[pré-release do fork](https://github.com/kaiquesilvatogo/smolmoe-c99/releases/tag/models-experimental-v1).
+Cada `.smoe` inclui configuração e tokenizer. O 0,5B vem em um único arquivo e os dois 1,5B vêm em três partes,
+com instruções para juntá-las nas notas do pré-release. Os pesos são distribuídos sob Apache-2.0.
+
+| Arquivo | Uso | Pico de RAM |
+|---|---|---:|
+| `qwen2.5-0.5b-instruct-abliterated-v3-q8.smoe` | Chat geral. [Huihui AI](https://huggingface.co/huihui-ai/Qwen2.5-0.5B-Instruct-abliterated-v3/tree/3dee99dac7c99318ed2b4e9932bfbbac060fb024) | 549 MiB |
+| `qwen2.5-1.5b-instruct-abliterated-q8.smoe` | Chat geral. [C4445654](https://huggingface.co/C4445654/abliterated-Qwen2.5-1.5B-full/tree/0a68a08185d69f4a973db9f0946272d2bac3b281) | 1.672 MiB |
+| `qwen2.5-1.5b-slips-risk-q8.smoe` | Análise de causas e priorização de alertas do Slips IDS. [Stratosphere](https://huggingface.co/stratosphere/qwen2.5-1.5b-slips-immune-risk/tree/bbfa286565c0960e4f85029737c19d13dbae4e57) | 1.672 MiB |
+
+Os picos são do processo de inferência na CLI em Linux ARM64 com uma CPU lógica, limite de 8 GB e contexto de 2.048
+tokens. Os testes dos modelos de 1,5B geraram dois tokens por checkpoint. A paridade de qualidade e velocidade
+com os modelos originais ainda precisa de medição.
+
+Para abrir um modelo convertido na [interface desktop](DESKTOP.md), passe o caminho à GUI. No exemplo, o arquivo
+está na raiz do checkout e o executável já foi compilado com `make gui`.
+
+```sh
+build/smolmoe-gui qwen2.5-0.5b-instruct-abliterated-v3-q8.smoe --threads 1 --context 2048
+```
+
+Também é possível abrir a GUI com `build/smolmoe-gui --threads 1 --context 2048` e arrastar o arquivo para a janela.
+
+### Converter os checkpoints localmente
+
+Escolha um dos pares de repositório e revisão abaixo. Com a CLI `hf` do Hugging Face e o Bun instalados, baixe os
+três arquivos e gere o `.smoe` a partir da raiz do projeto.
+
+| Repositório | Revisão |
+|---|---|
+| `huihui-ai/Qwen2.5-0.5B-Instruct-abliterated-v3` | `3dee99dac7c99318ed2b4e9932bfbbac060fb024` |
+| `C4445654/abliterated-Qwen2.5-1.5B-full` | `0a68a08185d69f4a973db9f0946272d2bac3b281` |
+| `stratosphere/qwen2.5-1.5b-slips-immune-risk` | `bbfa286565c0960e4f85029737c19d13dbae4e57` |
+
+```sh
+repo=huihui-ai/Qwen2.5-0.5B-Instruct-abliterated-v3
+revisao=3dee99dac7c99318ed2b4e9932bfbbac060fb024
+origem="downloads/${repo##*/}"
+destino="build/modelos-experimentais/${repo##*/}"
+hf download "$repo" config.json tokenizer.json model.safetensors --revision "$revisao" --local-dir "$origem"
+```
+
+Para o Slips, antes de converter, grave uma cópia da configuração e do tokenizer no formato que o importador
+aceita. O RoPE continua com theta 1.000.000 e o vocabulário e os pesos são reaproveitados. O exemplo usa `jq`.
+
+```sh
+compat="$origem/smolmoe"
+mkdir -p "$compat"
+jq '.rope_theta = .rope_parameters.rope_theta | del(.rope_parameters)' "$origem/config.json" > "$compat/config.json"
+jq '.decoder = {type: "ByteLevel", add_prefix_space: false, trim_offsets: false, use_regex: false}
+    | .post_processor = null
+    | .pre_tokenizer.pretokenizers[1].trim_offsets = false' "$origem/tokenizer.json" > "$compat/tokenizer.json"
+ln "$origem/model.safetensors" "$compat/model.safetensors"
+origem="$compat"
+```
+
+Converta e abra o arquivo gerado. Use um diretório de saída novo para cada conversão.
+
+```sh
+bun scripts/convert.ts qwen2-custom "$origem" "$destino" --container v3 --threads 1
+bun scripts/convert.ts check "$destino/model.smoe"
+build/smolmoe-gui "$destino/model.smoe" --threads 1 --context 2048
+```
+
+Os hashes SHA-256 dos arquivos Q8 aparecem na ordem da tabela.
+
+```text
+0f0c149be97caaa2d67c003296cbc64c0d5f789acd86be6c668d143bb46110d4
+275d8568c235b6baa0ec7efe978878ab24df8ac4181a7351d09807539a697537
+c1dadd654facd37e7a4a9f6cfea0605f6811b1d3ad48ff0b30a948b7501f9cdc
+```
+
 ## Opção 1: baixar os pesos já convertidos
 
 ```sh
