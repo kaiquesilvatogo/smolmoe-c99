@@ -47,6 +47,10 @@ Servem dois formatos de modelo:
 Um arquivo que não é modelo, ou um modelo sem chat, como o TinyStories, é recusado na primeira tela com o motivo, e
 dá para escolher outro.
 
+Os [Qwen experimentais para uma CPU](MODELS.md#qwen-experimentais-para-uma-cpu) incluem dois modelos abliterated
+e um para triagem de alertas de rede. O guia mostra como abrir os arquivos na janela com uma thread e contexto de
+2.048 tokens.
+
 ## Usar
 
 ![A janela no tema claro: duas ferramentas e uma resposta interrompida](images/desktop-claro.png)
