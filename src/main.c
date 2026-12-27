@@ -104,7 +104,7 @@ static void usage(FILE *out) {
           "  --command-check      also look them up when input is piped (off there by default)\n"
           "  --no-book            no command book examples before maintenance questions (PowerShell or bash)\n"
           "  --book               also put them before a --chat prompt (off there by default)\n"
-          "  --manuais FILE       command manuals (make manuais): a command named in a message brings its examples\n"
+          "  --manuais FILE       command manuals (make manuais) or Brazilian Portuguese guide (make manuais-pt-br)\n"
           "                       (default: SMOLMOE_MANUAIS, else none)\n", out);
     fputs("  --modo-manuais MODE  preciso (default): by name, then by task, with the closest examples; rapido: only the\n"
           "                       first command named, with one example (independent of --fast)\n"
@@ -794,7 +794,7 @@ static int find_manual(Options *o) {
     m = load_manuals(o);
     n = context_prefix(m, 0, find_manual_shell(o), o->prompt, text, sizeof(text), note, sizeof(note));
     if (!n) {
-        fputs("smolmoe: nenhum trecho dos manuais para esta pergunta; tente citar o comando pelo nome\n", stderr);
+        fputs("smolmoe: nenhum trecho dos manuais para esta pergunta; tente citar o assunto ou o comando pelo nome\n", stderr);
         return EXIT_NO_PAGE;
     }
     while (n > 1 && text[n - 1] == '\n' && text[n - 2] == '\n') --n; /* the blank line before the chat's message */

@@ -1,5 +1,6 @@
 #include "session.h"
 
+#include <cstring>
 #include <utility>
 
 extern "C" {
@@ -115,7 +116,8 @@ void ChatSession::open_manual() {
     state_.manual = true;
     state_.error.clear();
     state_.entries.clear();
-    state_.model_name = "Manual";
+    state_.portuguese = tldr_portuguese_only(tldr_) != 0;
+    state_.model_name = state_.portuguese ? "Português do Brasil" : "Manual";
     state_.info = DesktopInfo{};
     state_.last_rate = 0;
     state_.last_stopped = false;
@@ -127,6 +129,7 @@ void ChatSession::close_manual() {
     std::lock_guard<std::mutex> lock(mutex_);
     if (!state_.manual) return;
     state_.manual = false;
+    state_.portuguese = false;
     state_.phase = Phase::NoModel;
     state_.entries.clear();
     state_.model_name.clear();
@@ -139,8 +142,19 @@ bool ChatSession::send(const std::string &text) {
     if (state_.phase != Phase::Ready || text.empty()) return false;
     if (state_.manual) {
         // A fixed answer, at once and on this thread: no model, no worker, nothing runs.
-        char reply[2048];
-        size_t n = manual_reply_text(text.c_str(), manual_host_os(), reply, sizeof(reply));
+        char reply[CONTEXT_PREFIX_MAX];
+        size_t n;
+        if (state_.portuguese) {
+            char note[160];
+            n = context_prefix(tldr_, 0, BOOK_POWERSHELL, text.c_str(), reply, sizeof(reply), note, sizeof(note));
+            if (!n) {
+                constexpr char hint[] = "Não encontrei esse assunto. Tente um termo como crase, vírgula, porquês ou concordância verbal.";
+                std::memcpy(reply, hint, sizeof(hint));
+                n = sizeof(hint) - 1;
+            }
+        } else {
+            n = manual_reply_text(text.c_str(), manual_host_os(), reply, sizeof(reply));
+        }
         if (n >= sizeof(reply)) n = sizeof(reply) - 1;
         while (n && reply[n - 1] == '\n') --n;
         state_.entries.push_back({Role::User, text});

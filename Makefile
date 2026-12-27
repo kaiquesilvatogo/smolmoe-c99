@@ -102,7 +102,7 @@ OBJ_LIB    := $(LIB:%=$(BUILD)/obj/%.o)
 
 .PHONY: all scalar tools test test-unit test-integration sanitize release release-gui clean bench models qwen-pt wasi web gui \
 	qwen qwen-gui qwen-q5 qwen-q5-gui qwen-1.5b qwen-1.5b-gui qwen-1.5b-weights gemma gemma-gui gemma-weights phi phi-gui dolphin dolphin-gui dolphin-q5 dolphin-weights deepseek deepseek-gui deepseek-weights granite granite-gui granite-weights stories all-models phi-weights \
-	chat run-gui run-web help inventario fuzz fuzz-run bench-kernels bateria manuais manuais-todos
+	chat run-gui run-web help inventario fuzz fuzz-run bench-kernels bateria manuais manuais-todos manuais-pt-br
 
 all: $(BIN) $(QUANTIZE) $(BUNDLE)
 scalar: $(BIN_SCALAR)
@@ -229,7 +229,7 @@ test-unit: $(TEST_LOG) $(TEST_KERN) $(TEST_TOOLS) $(TEST_TOK) $(TEST_CALC) $(TES
 TEST_TIMEOUT_MS ?= 30000
 SLOW_TEST_MS ?= 180000
 
-test-integration: $(BIN) $(BIN_SCALAR) $(QUANTIZE) $(BUNDLE) $(CONSOLE_INPUT) $(TEST_DESKTOP) $(TEST_PAPEL) $(TEST_REGEX)
+test-integration: $(BIN) $(BIN_SCALAR) $(QUANTIZE) $(BUNDLE) $(CONSOLE_INPUT) $(TEST_DESKTOP) $(TEST_GUI_SESSION) $(TEST_PAPEL) $(TEST_REGEX)
 	SMOLMOE_BUILD=$(BUILD) SMOLMOE_SLOW_MS=$(SLOW_TEST_MS) bun test --timeout $(TEST_TIMEOUT_MS)
 
 test: test-unit test-integration
@@ -426,7 +426,8 @@ help:
 	$(info $(EMPTY)  make test            testes (em C e com o bun))
 	$(info $(EMPTY)  make bateria         todos os modelos de models/ nos mesmos casos: tabela modelo x caso)
 	$(info $(EMPTY)  make manuais         manuais de comandos (tldr-pages) em manuais/tldr.smman, para --manuais)
-	$(info $(EMPTY)  make manuais-todos   os mesmos mais Windows, PowerShell, SQL Server, Postgres e outros, em manuais/todos.smman)
+	$(info $(EMPTY)  make manuais-pt-br   português do Brasil em manuais/pt-br.smman, sem baixar nada)
+	$(info $(EMPTY)  make manuais-todos   português, comandos e bancos de dados em manuais/todos.smman)
 	$(info $(EMPTY)  make inventario      inventário defensivo só leitura (coleta no Linux e no Windows) e os testes dele)
 	$(info )
 	$(info Um executável por modelo, com o programa e os pesos num arquivo só, em $(DIST)/:)
@@ -594,6 +595,10 @@ manuais:
 	bun scripts/manuais/baixar.ts $(TLDR_DIR) $(TLDR_COMMIT)
 	@mkdir -p manuais
 	bun scripts/manuais/gen.ts $(TLDR_DIR) manuais/tldr.smman
+
+manuais-pt-br:
+	@mkdir -p manuais
+	bun scripts/manuais/portugues.ts manuais/pt-br.smman
 
 # Every manual in one file: tldr-pages (all systems), Microsoft's Windows, PowerShell and Transact-SQL references,
 # PostgreSQL's SQL reference and cheat/cheatsheets, at the commits of scripts/manuais/fontes.ts.

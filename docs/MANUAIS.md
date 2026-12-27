@@ -1,4 +1,29 @@
-# Manuais de comandos (tldr-pages)
+# Manuais de português e de comandos
+
+## Português do Brasil
+
+O [guia](PORTUGUES-BR.md) é a fonte dos 58 verbetes. O Bun gera o catálogo sem baixar arquivos.
+Na raiz do projeto, use o executável recém-compilado. Leitores antigos desconhecem a plataforma `pt-br`.
+
+```sh
+make manuais-pt-br
+build/smolmoe --buscar-manual --manuais manuais/pt-br.smman --prompt "Como usar os porquês?"
+build/smolmoe-gui --manual --manuais manuais/pt-br.smman
+build/smolmoe --model qwen-1.5b --manuais manuais/pt-br.smman
+```
+
+As duas primeiras consultas mostram o verbete sem usar pesos. Na janela, use o catálogo separado para abrir o
+modo de português. No Windows, `kit\Portugues.cmd` abre essa janela após `make gui manuais-pt-br`.
+No chat com modelo, a busca acrescenta o verbete à pergunta e avisa qual foi usado. A resposta do modelo pode
+variar. O catálogo completo também traz os verbetes, com prioridade sobre as sugestões de comandos.
+
+Em ambos os modos de busca, a frase mais longa encontrada vence. A busca ignora maiúsculas, acentos e
+pontuação. Para editar, crie um título de nível três no guia, seguido de um comentário como
+`<!-- crase | acento grave | =à noite -->` e um parágrafo. A primeira expressão identifica o verbete.
+O sinal `=` restringe a expressão à consulta inteira. Assim, “por quê?” pode abrir o verbete sem que
+“por que o computador travou?” faça o mesmo. Gere novamente os catálogos depois de editar a fonte.
+
+## Manuais de comandos (tldr-pages)
 
 Os manuais dão ao modelo exemplos reais de linha de comando de 7143 páginas do tldr-pages (Linux, Windows e
 multiplataforma; 7055 nomes diferentes, porque um nome pode ter página em mais de uma plataforma). Das 80 ferramentas
@@ -99,7 +124,7 @@ make manuais-todos                            # baixa as fontes e gera manuais/t
 build/smolmoe --model qwen-1.5b --manuais manuais/todos.smman
 ```
 
-O `todos.smman` tem 10162 páginas e 43165 exemplos (o `tldr.smman` não muda: é o que passou pelo eval cego):
+O `todos.smman` reúne 10.163 páginas de comandos com 43.168 exemplos e 58 verbetes de português.
 
 | fonte | o que traz | páginas | licença |
 |---|---|---|---|
@@ -108,7 +133,8 @@ O `todos.smman` tem 10162 páginas e 43165 exemplos (o `tldr.smman` não muda: �
 | Microsoft Learn | Transact-SQL, DBCC, `sys.dm_*` e procedures `sp_*` com exemplo (SQL Server) | 1454 | CC BY 4.0 |
 | PostgreSQL | referência dos comandos SQL | 181 | licença PostgreSQL |
 | cheat/cheatsheets | só o que nenhuma outra fonte tem (`nmcli`) | 14 | CC0 |
-| `scripts/manuais/proprios/` | escritas aqui, em português: `dism`, `bootrec`, discos, Gentoo, manutenção de SQL | 22 | a do projeto |
+| `scripts/manuais/proprios/` | comandos de manutenção e consulta do benchmark local | 23 | a do projeto |
+| `docs/PORTUGUES-BR.md` | português brasileiro, exemplos e exercícios | 58 | a do projeto |
 
 - **Uma fonte não substitui a outra:** o tldr vem primeiro, depois as próprias, e as demais só preenchem o que falta.
 - **Um comando por exemplo:** o que não cabe numa linha sem mudar de sentido (scripts, lotes com `GO` que dependem da

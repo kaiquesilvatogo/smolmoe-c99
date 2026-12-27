@@ -44,7 +44,8 @@ struct SessionState {
     double phase_started = 0;  // now_seconds() when the phase began
     double last_rate = 0;      // tokens per second of the last reply
     bool last_stopped = false;
-    bool manual = false;       // the Manual mode: fixed answers from manual.h, no model, nothing runs
+    bool manual = false;       // the Manual mode: fixed answers, no model, nothing runs
+    bool portuguese = false;   // standalone guide loaded for Manual mode
     uint64_t version = 0;
 };
 

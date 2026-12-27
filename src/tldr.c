@@ -57,6 +57,7 @@ static const Platform PLATFORMS[] = {
     {"sunos", "bash", 0, {"solaris", "sunos", ""}},
     {"dos", "bat", 0, {"ms-dos", "msdos", "freedos", ""}},
     {"cisco-ios", "text", 0, {"cisco", ""}},
+    {"pt-br", "text", 0, {""}}, /* prose, never searched as a shell command */
 };
 #define NPLATFORMS ((int)(sizeof(PLATFORMS) / sizeof(PLATFORMS[0])))
 #define NALWAYS 3 /* common, linux, windows */
@@ -87,6 +88,7 @@ struct Tldr {
     int ngloss;
     MPage *page;
     int npage;
+    int first_pt, last_pt, npt; /* Portuguese reference pages */
     MExample *ex;
     int nex;
     int *ex_stems;
@@ -336,6 +338,7 @@ Tldr *tldr_load_mode(const char *path, Memory *mem, TldrMode mode) {
     m = (Tldr *)mem_alloc(mem, 1, sizeof(Tldr));
     if (!m) return NULL;
     m->mode = mode;
+    m->first_pt = -1;
     if (!allocate(m, &c, mem)) return NULL;
     m->task_points = c.task_points;
     m->task_words = c.task_words;
@@ -347,6 +350,14 @@ Tldr *tldr_load_mode(const char *path, Memory *mem, TldrMode mode) {
             return (Tldr *)(sm_set(SM_ERR_FORMAT, "%s: a malformed manuals record", path), NULL);
     }
     for (i = 0; i < m->nex && m->ex[i].cmd; ++i) {}
+    for (k = 0; k < m->npage; ++k) {
+        if (strcmp(m->page[k].platform, "pt-br")) continue;
+        if (m->page[k].count != 1)
+            return (Tldr *)(sm_set(SM_ERR_FORMAT, "%s: expected one paragraph per pt-br page", path), NULL);
+        if (m->first_pt < 0) m->first_pt = k;
+        m->last_pt = k;
+        ++m->npt;
+    }
     /* named_page() searches the pages by name: they must be in order (one name may repeat, once per platform). */
     for (k = 1; k < m->npage; ++k)
         if (strcmp(m->page[k - 1].name, m->page[k].name) > 0)
@@ -360,6 +371,8 @@ Tldr *tldr_load_mode(const char *path, Memory *mem, TldrMode mode) {
 const char *tldr_page_name(const Tldr *m, int page) { return page >= 0 && page < m->npage ? m->page[page].name : ""; }
 
 int tldr_page_count(const Tldr *m) { return m->npage; }
+
+int tldr_portuguese_only(const Tldr *m) { return m && m->npt == m->npage; }
 
 /* ---- the message's words ------------------------------------------------------------------------------------------ */
 
@@ -1233,6 +1246,50 @@ static int find_precise_task(const Tldr *m, const char *message, int windows, in
     return find_task(m, message, windows, message_topics(message), hit) && guard_reading(m, message, hit);
 }
 
+/* Portuguese reference pages have one paragraph and a list of folded search
+ * phrases separated by '|'. '=' marks a whole query (e.g. "por que" alone
+ * must not intercept "por que meu computador travou?"). Prefer the longest
+ * phrase so "crase antes de verbo" wins over "crase". */
+static int find_portuguese(const Tldr *m, const char *message, TldrHit *hit) {
+    char text[BOOK_TEXT_MAX], phrase[128];
+    size_t i, n = 0, best = 0;
+    int page;
+    if (m->first_pt < 0) return 0;
+    text_fold_tail(message, text, sizeof(text));
+    for (i = 0; text[i]; ++i) {
+        char c = text[i];
+        if (text_is_letter(c) || (c >= '0' && c <= '9')) text[n++] = c;
+        else if (n && text[n - 1] != ' ') text[n++] = ' ';
+    }
+    if (n && text[n - 1] == ' ') --n;
+    text[n] = 0;
+    for (page = m->first_pt; page <= m->last_pt; ++page) {
+        const MPage *p = &m->page[page];
+        const char *s;
+        if (strcmp(p->platform, "pt-br")) continue;
+        s = m->ex[p->first].desc;
+        while (*s) {
+            int exact = *s == '=';
+            size_t len;
+            s += exact;
+            len = strcspn(s, "|");
+            if (len > best && len < sizeof(phrase)) {
+                memcpy(phrase, s, len);
+                phrase[len] = 0;
+                if (exact ? !strcmp(text, phrase) : text_find_word(text, text, phrase) != NULL) {
+                    best = len;
+                    hit->page = page;
+                    hit->count = 1;
+                    hit->examples[0] = p->first;
+                }
+            }
+            s += len;
+            if (*s) ++s;
+        }
+    }
+    return best != 0;
+}
+
 /* ---- the prompt's text --------------------------------------------------------------------------------------------- */
 
 static int put(char *out, size_t cap, size_t *at, const char *text) {
@@ -1250,6 +1307,11 @@ size_t tldr_prefix(const Tldr *m, const TldrHit *hit, char *out, size_t cap) {
     if (!cap || hit->page < 0 || hit->page >= m->npage) return 0;
     p = &m->page[hit->page];
     out[0] = 0;
+    if (!strcmp(p->platform, "pt-br")) {
+        ok = put(out, cap, &at, "Português do Brasil — ") && put(out, cap, &at, p->desc) &&
+             put(out, cap, &at, "\n") && put(out, cap, &at, m->ex[p->first].cmd) && put(out, cap, &at, "\n\n");
+        return ok ? at : 0;
+    }
     ok = put(out, cap, &at, "Exemplos do manual de ") && put(out, cap, &at, p->name) &&
          put(out, cap, &at, " (") && put(out, cap, &at, p->source) && put(out, cap, &at, ")") &&
          (!*p->desc || (put(out, cap, &at, ": ") && put(out, cap, &at, p->desc))) &&
@@ -1280,6 +1342,8 @@ size_t context_prefix(const Tldr *m, int book, BookShell shell, const char *mess
     int precise = m && m->mode == TLDR_PRECISE, intent = -1, strict = 0;
     size_t len;
     note[0] = 0;
+    if (m && find_portuguese(m, whole, &hit)) return from_manual(m, &hit, out, cap, note, note_cap);
+    if (tldr_portuguese_only(m) && !book) return 0;
     if (precise) {
         message = without_excluded(whole, kept, sizeof(kept));
         strict = message != whole;

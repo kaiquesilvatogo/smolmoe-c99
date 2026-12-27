@@ -13,6 +13,7 @@ import { chaveDe, lerCheat, lerMicrosoft, lerPostgres, textoPlano } from "./extr
 import { baixarTodas, FONTES } from "./fontes";
 import { commitDe, type Entrada, gerar, lerTldr, ordenarEntradas, palavrasDoPortugues, PLATAFORMAS, PALAVRAS, PONTOS, TODAS_PLATAFORMAS } from "./gen";
 import { GLOSSARIO_SQL } from "./glossario-sql";
+import { lerPortugues } from "./portugues";
 import { lerPagina, type Pagina } from "./tldr";
 
 export const CREDITO = { microsoft: "Microsoft Learn", postgres: "documentação do PostgreSQL", cheat: "cheat/cheatsheets", proprio: "smolmoe" } as const;
@@ -142,7 +143,7 @@ export function somar(...listas: readonly (readonly Entrada[])[]): Entrada[] {
 export function lerTodos(tldr: string, raiz: string): Entrada[] {
   const base = lerTldr(tldr, TODAS_PLATAFORMAS), ingles = palavrasInglesas(base);
   const rara = (e: Entrada) => (ingles.get(e.chave) ?? 0) < COMUM;
-  return somar(base, lerProprios(), lerPowerShell(raiz), lerWindows(raiz).filter(rara),
+  return somar(base, lerProprios(), lerPortugues(), lerPowerShell(raiz), lerWindows(raiz).filter(rara),
     lerCheats(raiz).filter(rara), lerSqlServer(raiz), lerPg(raiz));
 }
 

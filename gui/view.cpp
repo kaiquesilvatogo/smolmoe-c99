@@ -328,7 +328,9 @@ void ChatView::draw_header() {
     ImGui::TextUnformatted(state_.model_name.c_str());
     ImGui::SameLine();
     char details[160];
-    if (state_.manual)
+    if (state_.portuguese)
+        std::snprintf(details, sizeof(details), "consulta local · sem modelo");
+    else if (state_.manual)
         std::snprintf(details, sizeof(details), "comandos fixos de leitura para o %s ou o sistema citado · nada é executado",
                       manual_os_name(manual_host_os()));
     else
@@ -360,7 +362,11 @@ void ChatView::draw_transcript(float height) {
     const bool at_bottom = ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 4.0f;
     if (state_.entries.empty() && state_.manual) {
         ImGui::Dummy(ImVec2(0, ImGui::GetTextLineHeight()));
-        text("Modo Manual, sem modelo: cada pergunta recebe um comando fixo de leitura, com a fonte e uma explicação "
+        if (state_.portuguese)
+            text("Pesquise uma palavra ou uma dúvida de português. Experimente \"Quando usar crase?\", "
+                 "\"Mal ou mau?\" ou \"Exercícios com gabarito\". Cada consulta mostra um verbete do manual.", &p.dim);
+        else
+            text("Modo Manual, sem modelo: cada pergunta recebe um comando fixo de leitura, com a fonte e uma explicação "
              "curta. Nada é executado: copie a linha para o terminal se quiser rodá-la. Experimente \"quais pastas "
              "ocupam mais espaço?\" ou \"No Linux, qual a versão do kernel?\".",
              &p.dim);

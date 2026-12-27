@@ -24,7 +24,20 @@ SessionState state(const ChatSession &s) { return *s.changed_since(UINT64_MAX); 
 
 }  // namespace
 
-int main() {
+int main(int argc, char **argv) {
+    if (argc == 2) {
+        SessionOptions options;
+        options.manuais = argv[1];
+        ChatSession session(options, nullptr);
+        session.open_manual();
+        check(state(session).portuguese, "Portuguese reference without a model");
+        check(session.send("Quando usar crase?"), "accepts a Portuguese question");
+        check(state(session).entries.back().text.find("Fui à feira") != std::string::npos, "verbatim paragraph");
+        check(session.send("git status"), "unknown subject");
+        check(state(session).entries.back().text.find("Não encontrei") != std::string::npos, "no command fallback");
+        session.close_manual();
+        check(!state(session).portuguese, "leaves the guide");
+    }
     {
         ChatSession session(SessionOptions{}, nullptr);
         check(!session.send("qual a versão do kernel?"), "nothing answers before a mode is chosen");
