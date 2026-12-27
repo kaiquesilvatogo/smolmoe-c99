@@ -21,9 +21,9 @@ const char *gui_usage() {
            "  O .smoe pode ser autocontido ou ter config.ini e tokenizer.qbp ao lado.\n\n"
            "  --context N   posições do KV cache (padrão 4096, limitado ao do modelo)\n"
            "  --threads N   threads de cálculo (padrão: os núcleos físicos)\n"
-           "  --manuais ARQ catálogo de comandos ou português (padrão: SMOLMOE_MANUAIS)\n"
+           "  --manuais ARQ catálogo de comandos, português ou RFCs (padrão: SMOLMOE_MANUAIS)\n"
            "  --modo-manuais MODO  preciso (padrão) ou rapido: só o primeiro comando citado, com um exemplo\n"
-           "  --manual      consulta sem modelo. Use --manuais manuais/pt-br.smman para português\n"
+           "  --manual      consulta sem modelo. Use --manuais manuais/pt-br.smman ou manuais/rfc.smman\n"
            "  --version, --help\n";
 }
 

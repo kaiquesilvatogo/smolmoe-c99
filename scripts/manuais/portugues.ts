@@ -7,7 +7,7 @@ const arquivo = join(import.meta.dir, "../../docs/PORTUGUES-BR.md");
 
 /* One level-three heading, one comment with search phrases, one paragraph.
  * The first phrase gives the page its stable name. '=' means a whole query. */
-export function lerPortugues(texto = readFileSync(arquivo, "utf8")): Entrada[] {
+export function lerVerbetes(texto: string, plataforma: "pt-br" | "rfc"): Entrada[] {
   const entradas: Entrada[] = [];
   const termos = new Set<string>();
   for (const trecho of texto.replaceAll("\r\n", "\n").split(/^### /m).slice(1)) {
@@ -23,13 +23,17 @@ export function lerPortugues(texto = readFileSync(arquivo, "utf8")): Entrada[] {
       termos.add(termo);
       return termo;
     });
-    const chave = "pt-br-" + frases[0]!.replace(/^=/, "").replaceAll(" ", "-");
+    const chave = plataforma + "-" + frases[0]!.replace(/^=/, "").replaceAll(" ", "-");
     if (chave.length >= 64 || entradas.some((e) => e.chave === chave)) throw new Error(`Chave inválida: ${chave}`);
-    entradas.push({ chave, plataforma: "pt-br", traduzida: true, fonte: "smolmoe",
+    entradas.push({ chave, plataforma, traduzida: true, fonte: "smolmoe",
       pagina: { nome: chave, descricao: titulo, exemplos: [{ descricao: frases.join("|"), comando: corpo, forma: "" }] } });
   }
-  if (!entradas.length) throw new Error("Manual de português vazio");
+  if (!entradas.length) throw new Error("Manual vazio");
   return ordenarEntradas(entradas);
+}
+
+export function lerPortugues(texto = readFileSync(arquivo, "utf8")): Entrada[] {
+  return lerVerbetes(texto, "pt-br");
 }
 
 export function catalogoPortugues(): string {

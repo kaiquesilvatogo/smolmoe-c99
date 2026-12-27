@@ -19,7 +19,7 @@
  *   -stem stem ... <tab> description    an example of the page above
  *   <tab>command                        its command line
  * SMMAN2 (todos.ts: several sources in one file) has one more field in the page record, the source, before the
- * description; and pages of PLATAFORMAS_CITADAS. A pt-br page has a title and one example:
+ * description; and pages of PLATAFORMAS_CITADAS. A pt-br or rfc page has a title and one example:
  * its description lists search phrases and its command field holds the paragraph (portugues.ts).
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -112,7 +112,7 @@ const NOME = /^[a-z0-9][a-z0-9._+-]*$/;
 
 export interface Entrada {
   readonly chave: string; /* the file name: "git-commit", "nmap" */
-  readonly plataforma: Plataforma | "pt-br";
+  readonly plataforma: Plataforma | "pt-br" | "rfc";
   readonly pagina: Pagina;
   readonly traduzida: boolean;
   readonly fonte?: string; /* who the examples are credited to; tldr-pages when absent */
@@ -157,7 +157,7 @@ export function resolverApelidos(entradas: readonly Entrada[]): Entrada[] {
 }
 
 export function ordenarEntradas(entradas: readonly Entrada[]): Entrada[] {
-  const ordem = (p: Entrada["plataforma"]) => p === "pt-br" ? TODAS_PLATAFORMAS.length : TODAS_PLATAFORMAS.indexOf(p);
+  const ordem = (p: Entrada["plataforma"]) => [...TODAS_PLATAFORMAS, "pt-br", "rfc"].indexOf(p);
   return [...entradas].sort((a, b) => (a.chave < b.chave ? -1 : a.chave > b.chave ? 1 : ordem(a.plataforma) - ordem(b.plataforma)));
 }
 
@@ -190,12 +190,13 @@ export const PALAVRAS = 2;
 export function gerar(entradas: readonly Entrada[], commit: string, portugues: ReadonlySet<string> = new Set(),
   pontos = PONTOS, palavras = PALAVRAS, extra?: { readonly glossario: Readonly<Record<string, readonly string[]>> }): string {
   /* Keep the task weights identical when adding prose to a command catalogue. */
-  const comandos = entradas.some((e) => e.plataforma !== "pt-br");
+  const prosa = (e: Entrada) => e.plataforma === "pt-br" || e.plataforma === "rfc";
+  const comandos = entradas.some((e) => !prosa(e));
   const porPagina = entradas.map((e) => e.pagina.exemplos.map((x) =>
-    e.plataforma === "pt-br" ? (comandos ? [] : radicais(e.pagina.descricao)) : radicais(x.descricao)));
+    prosa(e) ? (comandos ? [] : radicais(e.pagina.descricao)) : radicais(x.descricao)));
   const exemplos = porPagina.flat();
   const totalIndexado = entradas.reduce((total, e) =>
-    total + (comandos && e.plataforma === "pt-br" ? 0 : e.pagina.exemplos.length), 0);
+    total + (comandos && prosa(e) ? 0 : e.pagina.exemplos.length), 0);
   const df = new Map<string, number>();
   for (const r of exemplos) for (const s of r) df.set(s, (df.get(s) ?? 0) + 1);
   const glossario = new Map<string, Set<string>>();

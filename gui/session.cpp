@@ -117,7 +117,8 @@ void ChatSession::open_manual() {
     state_.error.clear();
     state_.entries.clear();
     state_.portuguese = tldr_portuguese_only(tldr_) != 0;
-    state_.model_name = state_.portuguese ? "Português do Brasil" : "Manual";
+    state_.rfc = tldr_rfc_only(tldr_) != 0;
+    state_.model_name = state_.rfc ? "RFCs da Internet" : state_.portuguese ? "Português do Brasil" : "Manual";
     state_.info = DesktopInfo{};
     state_.last_rate = 0;
     state_.last_stopped = false;
@@ -130,6 +131,7 @@ void ChatSession::close_manual() {
     if (!state_.manual) return;
     state_.manual = false;
     state_.portuguese = false;
+    state_.rfc = false;
     state_.phase = Phase::NoModel;
     state_.entries.clear();
     state_.model_name.clear();
@@ -144,14 +146,14 @@ bool ChatSession::send(const std::string &text) {
         // A fixed answer, at once and on this thread: no model, no worker, nothing runs.
         char reply[CONTEXT_PREFIX_MAX];
         size_t n;
-        if (state_.portuguese) {
-            char note[160];
-            n = context_prefix(tldr_, 0, BOOK_POWERSHELL, text.c_str(), reply, sizeof(reply), note, sizeof(note));
-            if (!n) {
-                constexpr char hint[] = "Não encontrei esse assunto. Tente um termo como crase, vírgula, porquês ou concordância verbal.";
-                std::memcpy(reply, hint, sizeof(hint));
-                n = sizeof(hint) - 1;
-            }
+        TldrHit hit;
+        if (tldr_find_reference(tldr_, text.c_str(), &hit)) {
+            n = tldr_prefix(tldr_, &hit, reply, sizeof(reply));
+        } else if (state_.portuguese || state_.rfc) {
+            const char *hint = state_.rfc ? "Não encontrei essa RFC. Digite índice, HTTP/3, DNS ou RFC 8446."
+                                          : "Não encontrei esse assunto. Tente um termo como crase, vírgula, porquês ou concordância verbal.";
+            n = std::strlen(hint);
+            std::memcpy(reply, hint, n + 1);
         } else {
             n = manual_reply_text(text.c_str(), manual_host_os(), reply, sizeof(reply));
         }

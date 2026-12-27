@@ -393,6 +393,9 @@ static const char *precise_intent(const char *message, BookShell shell, const ch
                    ? "ren" : NULL;
 
     changes = precise_changes(t);
+    if (sys == PRECISE_WINDOWS && PRECISE_HAS(t, "cache dns", "cache de dns", "cache do dns") &&
+        PRECISE_HAS(t, "limpar", "esvaziar", "limpo", "esvazio") && !PRECISE_HAS(t, "sem", "nao"))
+        precise_add(&page, &clash, sys, NULL, NULL, "ipconfig");
     /* Naming PowerShell between the action and its object does not separate them. */
     pwsh = !changes && PRECISE_HAS(t, "powershell", "power shell", "pwsh") && precise_any(t, PRECISE_SHOW);
     process = PRECISE_HAS(t, "processo", "processos", "programa", "programas", "aplicativo", "aplicativos");

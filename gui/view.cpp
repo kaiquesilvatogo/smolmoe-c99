@@ -328,7 +328,7 @@ void ChatView::draw_header() {
     ImGui::TextUnformatted(state_.model_name.c_str());
     ImGui::SameLine();
     char details[160];
-    if (state_.portuguese)
+    if (state_.portuguese || state_.rfc)
         std::snprintf(details, sizeof(details), "consulta local · sem modelo");
     else if (state_.manual)
         std::snprintf(details, sizeof(details), "comandos fixos de leitura para o %s ou o sistema citado · nada é executado",
@@ -362,7 +362,10 @@ void ChatView::draw_transcript(float height) {
     const bool at_bottom = ImGui::GetScrollY() >= ImGui::GetScrollMaxY() - 4.0f;
     if (state_.entries.empty() && state_.manual) {
         ImGui::Dummy(ImVec2(0, ImGui::GetTextLineHeight()));
-        if (state_.portuguese)
+        if (state_.rfc)
+            text("Digite índice para ver as RFCs disponíveis. Pesquise por número ou tecnologia, como RFC 9000, "
+                 "HTTP/3 ou DNS. Os resumos estão em português e os originais em inglês na pasta manuais/rfc.", &p.dim);
+        else if (state_.portuguese)
             text("Pesquise uma palavra ou uma dúvida de português. Experimente \"Quando usar crase?\", "
                  "\"Mal ou mau?\" ou \"Exercícios com gabarito\". Cada consulta mostra um verbete do manual.", &p.dim);
         else

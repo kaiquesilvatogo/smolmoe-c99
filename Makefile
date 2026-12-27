@@ -102,7 +102,7 @@ OBJ_LIB    := $(LIB:%=$(BUILD)/obj/%.o)
 
 .PHONY: all scalar tools test test-unit test-integration sanitize release release-gui clean bench models qwen-pt wasi web gui \
 	qwen qwen-gui qwen-q5 qwen-q5-gui qwen-1.5b qwen-1.5b-gui qwen-1.5b-weights gemma gemma-gui gemma-weights phi phi-gui dolphin dolphin-gui dolphin-q5 dolphin-weights deepseek deepseek-gui deepseek-weights granite granite-gui granite-weights stories all-models phi-weights \
-	chat run-gui run-web help inventario fuzz fuzz-run bench-kernels bateria manuais manuais-todos manuais-pt-br
+	chat run-gui run-web help inventario fuzz fuzz-run bench-kernels bateria manuais manuais-todos manuais-pt-br manuais-rfc manuais-rfc-textos
 
 all: $(BIN) $(QUANTIZE) $(BUNDLE)
 scalar: $(BIN_SCALAR)
@@ -427,7 +427,9 @@ help:
 	$(info $(EMPTY)  make bateria         todos os modelos de models/ nos mesmos casos: tabela modelo x caso)
 	$(info $(EMPTY)  make manuais         manuais de comandos (tldr-pages) em manuais/tldr.smman, para --manuais)
 	$(info $(EMPTY)  make manuais-pt-br   português do Brasil em manuais/pt-br.smman, sem baixar nada)
-	$(info $(EMPTY)  make manuais-todos   português, comandos e bancos de dados em manuais/todos.smman)
+	$(info $(EMPTY)  make manuais-rfc     resumos das RFCs em manuais/rfc.smman, sem baixar nada)
+	$(info $(EMPTY)  make manuais-rfc-textos  inclui também os originais em inglês em manuais/rfc/)
+	$(info $(EMPTY)  make manuais-todos   RFCs, português, comandos e bancos de dados em manuais/todos.smman)
 	$(info $(EMPTY)  make inventario      inventário defensivo só leitura (coleta no Linux e no Windows) e os testes dele)
 	$(info )
 	$(info Um executável por modelo, com o programa e os pesos num arquivo só, em $(DIST)/:)
@@ -595,6 +597,12 @@ manuais:
 	bun scripts/manuais/baixar.ts $(TLDR_DIR) $(TLDR_COMMIT)
 	@mkdir -p manuais
 	bun scripts/manuais/gen.ts $(TLDR_DIR) manuais/tldr.smman
+
+manuais-rfc:
+	bun scripts/manuais/rfc.ts manuais
+
+manuais-rfc-textos:
+	bun scripts/manuais/rfc.ts manuais --textos
 
 manuais-pt-br:
 	@mkdir -p manuais

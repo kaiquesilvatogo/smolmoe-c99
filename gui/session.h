@@ -46,6 +46,7 @@ struct SessionState {
     bool last_stopped = false;
     bool manual = false;       // the Manual mode: fixed answers, no model, nothing runs
     bool portuguese = false;   // standalone guide loaded for Manual mode
+    bool rfc = false;
     uint64_t version = 0;
 };
 

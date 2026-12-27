@@ -104,7 +104,7 @@ static void usage(FILE *out) {
           "  --command-check      also look them up when input is piped (off there by default)\n"
           "  --no-book            no command book examples before maintenance questions (PowerShell or bash)\n"
           "  --book               also put them before a --chat prompt (off there by default)\n"
-          "  --manuais FILE       command manuals (make manuais) or Brazilian Portuguese guide (make manuais-pt-br)\n"
+          "  --manuais FILE       command manuals (make manuais) or guides (make manuais-pt-br manuais-rfc)\n"
           "                       (default: SMOLMOE_MANUAIS, else none)\n", out);
     fputs("  --modo-manuais MODE  preciso (default): by name, then by task, with the closest examples; rapido: only the\n"
           "                       first command named, with one example (independent of --fast)\n"

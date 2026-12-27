@@ -25,6 +25,19 @@ SessionState state(const ChatSession &s) { return *s.changed_since(UINT64_MAX); 
 }  // namespace
 
 int main(int argc, char **argv) {
+    if (argc == 3 && !std::strcmp(argv[1], "--rfc")) {
+        SessionOptions options;
+        options.manuais = argv[2];
+        ChatSession session(options, nullptr);
+        session.open_manual();
+        check(state(session).rfc, "RFC guide without a model");
+        check(session.send("Como funciona o HTTP/3?"), "accepts a protocol");
+        check(state(session).entries.back().text.find("RFC 9114") != std::string::npos, "RFC by protocol");
+        check(session.send("RFC 999999"), "unknown RFC");
+        check(state(session).entries.back().text.find("Não encontrei") != std::string::npos, "no command fallback");
+        session.close_manual();
+        check(!state(session).rfc, "leaves the RFC guide");
+    }
     if (argc == 2) {
         SessionOptions options;
         options.manuais = argv[1];

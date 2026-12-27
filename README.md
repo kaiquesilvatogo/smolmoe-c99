@@ -349,6 +349,17 @@ O espaço livre do disco pode ser visto com o comando `df -h` ...
 - **Modelos pequenos (o Qwen 0,5B, largura abaixo de 1024) ficam sem ferramentas quando o livro está ligado.** Com os dois juntos, o 0,5B confundia as descrições das ferramentas com a pergunta e as repetia em vez de responder. `--tools LISTA` religa as ferramentas pedidas; `--no-book` desliga o livro e volta as ferramentas. O 1,5B, o Gemma 1B e o Phi não mudam.
 - O livro é `scripts/cmdcheck/livro.json`. Depois de mudá-lo, `bun scripts/cmdcheck/gen-book.ts inc > src/book_data.inc` e `bun scripts/cmdcheck/gen-book.ts golden > tests/goldens/livro-busca.tsv`. Mudar o livro ou a busca pede uma nova medição, como diz o `docs/DECISIONS.md`.
 
+### RFCs da Internet
+
+O [guia de RFCs](docs/RFCS.md) traz 32 resumos em português sobre redes, web, segurança, APIs, e-mail e IoT.
+Use `make manuais-rfc` para gerar o catálogo offline ou `make manuais-rfc-textos` para baixar também os originais
+em inglês. No Windows, abra `kit\RFCs.cmd` após compilar a janela. Digite `índice` para ver os assuntos.
+
+```sh
+build/smolmoe --buscar-manual --manuais manuais/rfc.smman --prompt "RFC 8446"
+build/smolmoe-gui --manual --manuais manuais/rfc.smman
+```
+
 ### Português do Brasil
 
 O [guia de português brasileiro](docs/PORTUGUES-BR.md) reúne 58 verbetes com exemplos e exercícios.
@@ -361,7 +372,7 @@ build/smolmoe-gui --manual --manuais manuais/pt-br.smman
 ```
 
 No Windows, depois de `make gui manuais-pt-br`, abra `kit\Portugues.cmd`. O chat também aceita o guia por
-`--manuais`. Para combinar português e comandos, veja [como gerar o catálogo completo](docs/MANUAIS.md).
+`--manuais`. Para combinar RFCs, português e comandos, veja [como gerar o catálogo completo](docs/MANUAIS.md).
 
 ### Manuais de comandos (experimental)
 

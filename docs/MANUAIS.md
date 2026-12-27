@@ -1,4 +1,26 @@
-# Manuais de português e de comandos
+# Manuais de RFCs, português e comandos
+
+## RFCs da Internet
+
+O [guia de RFCs](RFCS.md) reúne 32 resumos em português, com exemplos e referências aos textos oficiais em inglês.
+O catálogo local inclui um índice e funciona sem modelo. Use uma versão dos executáveis que reconheça a plataforma `rfc`.
+
+```sh
+make manuais-rfc
+build/smolmoe --buscar-manual --manuais manuais/rfc.smman --prompt "Como funciona o HTTP/3?"
+build/smolmoe-gui --manual --manuais manuais/rfc.smman
+```
+
+No Windows, após `make gui manuais-rfc`, abra `kit\RFCs.cmd`. Digite `índice`, `RFC 9000`, `RFC9000`, `9000` ou `QUIC`.
+Os modos preciso e rápido usam o mesmo índice. A consulta retorna um resumo por vez. No catálogo completo,
+prefira "Como usar ssh?" para exemplos do comando e "O que é SSH?" para a RFC. A janela também consulta
+os verbetes do catálogo completo em modo Manual e mantém a consulta de comandos fixos de leitura.
+
+Para guardar os textos integrais, execute `make manuais-rfc-textos` com acesso à internet. A primeira execução baixa
+os arquivos do [RFC Editor](https://www.rfc-editor.org/), verifica o SHA-256 de cada um e mantém os avisos originais.
+Para ler a RFC 9000 offline, abra `manuais/rfc/rfc9000.txt`. A busca usa o índice de termos dos resumos.
+Para incluir outro documento, siga o formato de `docs/RFCS.md` com título, termos, parágrafo e link,
+e registre o SHA-256 do original em `scripts/manuais/rfc-sha256.json`. Gere os dois catálogos novamente.
 
 ## Português do Brasil
 
@@ -124,7 +146,7 @@ make manuais-todos                            # baixa as fontes e gera manuais/t
 build/smolmoe --model qwen-1.5b --manuais manuais/todos.smman
 ```
 
-O `todos.smman` reúne 10.163 páginas de comandos com 43.168 exemplos e 58 verbetes de português.
+O `todos.smman` reúne 10.163 páginas de comandos com 43.168 exemplos, 58 verbetes de português, 32 resumos de RFCs e um índice.
 
 | fonte | o que traz | páginas | licença |
 |---|---|---|---|
@@ -134,6 +156,7 @@ O `todos.smman` reúne 10.163 páginas de comandos com 43.168 exemplos e 58 verb
 | PostgreSQL | referência dos comandos SQL | 181 | licença PostgreSQL |
 | cheat/cheatsheets | só o que nenhuma outra fonte tem (`nmcli`) | 14 | CC0 |
 | `scripts/manuais/proprios/` | comandos de manutenção e consulta do benchmark local | 23 | a do projeto |
+| `docs/RFCS.md` | resumos de RFCs e índice | 33 | a do projeto |
 | `docs/PORTUGUES-BR.md` | português brasileiro, exemplos e exercícios | 58 | a do projeto |
 
 - **Uma fonte não substitui a outra:** o tldr vem primeiro, depois as próprias, e as demais só preenchem o que falta.

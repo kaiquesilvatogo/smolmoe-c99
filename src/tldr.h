@@ -82,10 +82,13 @@ const char *tldr_page_name(const Tldr *m, int page);
 int tldr_page_count(const Tldr *m);
 /* A standalone Brazilian Portuguese guide can be read in the window without a model. */
 int tldr_portuguese_only(const Tldr *m);
+int tldr_rfc_only(const Tldr *m);
+/* Prose only, including in a mixed catalogue. Never returns a command. */
+int tldr_find_reference(const Tldr *m, const char *message, TldrHit *hit);
 
 #define CONTEXT_PREFIX_MAX (BOOK_PREFIX_MAX > TLDR_PREFIX_MAX ? BOOK_PREFIX_MAX : TLDR_PREFIX_MAX)
 
-/* What goes before a chat message, the first that applies: a matching Portuguese paragraph, the manual of a
+/* What goes before a chat message, the first that applies: a matching reference paragraph, the manual of a
  * command it names (first for a system or database it names), the command book's tasks it matches (when book), the
  * manual of the task it matches. m NULL: no manuals. Returns the prefix's
  * length (0: none) and, in note, the line for stderr: "(manual: nmap)" or
