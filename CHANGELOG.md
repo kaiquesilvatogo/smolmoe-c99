@@ -2,6 +2,14 @@
 
 ## Não lançado
 
+### Adicionado
+- [32 resumos de RFCs em português](docs/RFCS.md) com busca por número ou tecnologia no terminal e na janela.
+  `make manuais-rfc` gera o catálogo local. `make manuais-rfc-textos` baixa também os textos em inglês e verifica o SHA-256.
+  Atualize os executáveis antes de usar a nova versão de `todos.smman`.
+- [Atalhos do Windows](docs/MODELS.md#usar-os-atalhos-no-windows) para os dois Qwen Abliterated e o Slips.
+  Os pesos continuam separados. A [avaliação do Abliterated de 1,5B](docs/AVALIACAO-QWEN-ABLITERADO.md)
+  inclui 1.000 perguntas e 200 retestes de formato.
+
 ### Mudado
 - **O chat do terminal só lê o cache automático do prompt de sistema, não o grava mais por conta própria:** a primeira
   abertura com cada modelo calculava o SHA-256 do arquivo inteiro para identificá-lo. No Qwen 0,5B (M1 Pro, 4 threads,
@@ -13,6 +21,7 @@
   terminal só volta a acertar se um dos três gravar de novo.
 
 ### Corrigido
+- No Windows, a busca precisa por como limpar o cache DNS encontra o manual de `ipconfig`.
 - **`ttft_seconds` do chat contava só a mensagem:** agora inclui o prompt de sistema (com a chave do cache) e a
   primeira tentativa de uma resposta refeita; a espera pelo usuário continua fora. Os tempos por etapa não mudaram.
   Não compare o `ttft_seconds` dos cenários `conversa` do `scripts/bench.ts` com o de versões anteriores.

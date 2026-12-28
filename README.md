@@ -114,6 +114,8 @@ make dolphin-q5      # empacota a variante Q5 (850 MB)
 No Windows o executável não pode chegar a 4 GiB. `make phi` e `make phi-gui` percebem isso e gravam o runtime sem o modelo dentro, mais um `<nome>.smoe` na mesma pasta. O programa carrega esse arquivo sozinho.
 
 Detalhes sobre manifesto, hashes SHA-256 e conversão estão em [docs/MODELS.md](docs/MODELS.md).
+O guia inclui [atalhos para os Qwen experimentais e o Slips](docs/MODELS.md#usar-os-atalhos-no-windows).
+Veja também a [avaliação do Qwen2.5 1,5B Abliterated](docs/AVALIACAO-QWEN-ABLITERADO.md).
 
 ---
 

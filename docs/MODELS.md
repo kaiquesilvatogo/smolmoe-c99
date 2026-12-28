@@ -1,7 +1,7 @@
 # Modelos
 
-Os pesos não ficam no git (somam 560 MB; o GitHub recusa arquivos acima de 100 MB). Eles ficam no Release
-`models-v1`. Cada modelo mora em `models/<nome>/`, com quatro arquivos: os
+Os pesos são distribuídos separadamente do Git. Para os modelos do release
+`models-v1`, cada pasta `models/<nome>/` inclui os
 pesos (`model.smoe`), o tokenizer, a `config.ini` e a `provenance.json`. Os dois últimos são versionados.
 
 | Diretório | Modelo | Uso | Tamanho |
@@ -40,6 +40,42 @@ build/smolmoe-gui qwen2.5-0.5b-instruct-abliterated-v3-q8.smoe --threads 1 --con
 ```
 
 Também é possível abrir a GUI com `build/smolmoe-gui --threads 1 --context 2048` e arrastar o arquivo para a janela.
+
+### Usar os atalhos no Windows
+
+Depois de `make gui`, coloque cada arquivo da tabela anterior na pasta correspondente abaixo com o nome
+`model.smoe`. Para um modelo dividido, junte as partes na ordem 00, 01 e 02 conforme a página do pré-release.
+Compare o resultado de `Get-FileHash -Algorithm SHA256 CAMINHO` com o hash do arquivo completo listado neste guia.
+Mantenha a licença junto aos pesos. Os atalhos usam uma thread e contexto de 2.048 tokens.
+
+| Atalho na pasta `kit` | Pasta dentro de `models` |
+|---|---|
+| `Qwen-0.5B-Abliterado.cmd` | `qwen2.5-0.5b-instruct-abliterated-v3` |
+| `Qwen-1.5B-Abliterado.cmd` | `qwen2.5-1.5b-instruct-abliterated` |
+| `Qwen-1.5B-Slips.cmd` | `qwen2.5-1.5b-slips-risk` |
+
+Na distribuição portátil, deixe os atalhos ao lado de `smolmoe-gui.exe` e da pasta `models`.
+Os atalhos abrem o modelo diretamente. A [avaliação de 1.000 perguntas](AVALIACAO-QWEN-ABLITERADO.md)
+se refere apenas ao Abliterated de 1,5B.
+
+### Slips e consulta de protocolos
+
+O [modelo da Stratosphere](https://huggingface.co/stratosphere/qwen2.5-1.5b-slips-immune-risk)
+foi ajustado para duas consultas distintas sobre as evidências de um incidente do Slips IDS.
+Peça a causa provável e a avaliação de risco em mensagens separadas. Preserve as relações entre os eventos,
+o perfil de origem e a janela de tempo. Revise as conclusões com os registros originais.
+
+Para consultar os [resumos de RFCs](RFCS.md) durante o chat, gere o catálogo com `make manuais-rfc`
+e abra a janela a partir da raiz do projeto com o comando abaixo.
+
+```sh
+build/smolmoe-gui models/qwen2.5-1.5b-slips-risk/model.smoe --threads 1 --context 2048 --manuais manuais/rfc.smman
+```
+
+Na pasta portátil do Windows, substitua `build/smolmoe-gui` por `.\smolmoe-gui.exe`.
+Use um termo indexado, como `RFC 1034`, para inserir um resumo na pergunta. Confira o aviso
+`(manual: rfc-1034)`. A janela desliga as ferramentas de chat quando recebe um catálogo.
+O atalho padrão do Slips não carrega um catálogo.
 
 ### Converter os checkpoints localmente
 
