@@ -94,6 +94,12 @@ Uma resposta com Cache-Control: max-age=60 pode ser reutilizada enquanto estiver
 
 [Original](https://www.rfc-editor.org/rfc/rfc9111.txt)
 
+### RFC 1945 — HTTP/1.0
+<!-- HTTP/1.0 | HTTP1.0 -->
+A requisição completa começa com método, URI e versão. A resposta completa começa com versão, código de status e frase explicativa. Após os cabeçalhos, uma linha vazia marca o início do corpo, quando houver. Uma requisição com corpo precisa incluir Content-Length. Em uma resposta com corpo, se esse campo estiver ausente, o fechamento da conexão pelo servidor delimita o fim. Veja as seções 4 a 6 e 7.2.2.
+
+[Original](https://www.rfc-editor.org/rfc/rfc1945.txt)
+
 ### RFC 9112 — HTTP/1.1
 <!-- HTTP/1.1 | HTTP1.1 | chunked -->
 A mensagem começa com a linha de requisição ou de status, seguida de cabeçalhos e uma linha vazia. Quando há corpo, a delimitação pode usar Content-Length em bytes ou a codificação chunked. Nesta, um bloco de tamanho zero marca o fim dos dados e pode haver campos finais. A delimitação correta permite reutilizar a conexão. Veja as seções 6 e 7.
