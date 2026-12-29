@@ -33,6 +33,7 @@ test("each RFC has an index entry, a readable summary and a canonical source", (
 test("protocol queries coexist with commands and Portuguese in both modes", () => {
   for (const mode of ["preciso", "rapido"]) {
     for (const [q, id] of [["Como funciona o HTTP/3?", 9114], ["O que é o DNS?", 1034],
+      ["Como funciona o HTTP/1.0?", 1945], ["HTTP 1.0", 1945], ["HTTP/1.1", 9112],
       ["RFC-8446", 8446], ["rfc9000", 9000], ["Qual a RFC do HTTP/2?", 9113],
       ["OAuth 2.0", 6749], ["DNS sobre HTTPS", 8484], ["Cache HTTP", 9111]] as const) {
       expect(lookup(q, mixed, mode).stdout.toString()).toContain(`RFC ${id} —`);
